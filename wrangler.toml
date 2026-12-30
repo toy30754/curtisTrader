@@ -1,0 +1,11 @@
+# Static-assets Worker for Cloudflare Workers Builds.
+# Dashboard build command can stay empty: `npx wrangler deploy` runs this build.
+name = "curtistrader"
+compatibility_date = "2026-12-30"
+
+[build]
+command = "python3 scripts/build_index.py --out dist --inject-back-links"
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"

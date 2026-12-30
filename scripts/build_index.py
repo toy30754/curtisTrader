@@ -20,7 +20,20 @@ BACK_LINK_HTML = (
     '← 返回文章列表</a></p>'
 )
 FALLBACK_DESCRIPTION = '閱讀完整美股報告。'
-COPY_SKIP_NAMES = {'.git', '.github', '__pycache__'}
+NOT_FOUND_HTML = '''<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>找不到頁面｜每日美股報告</title>
+</head>
+<body>
+  <p><a href="/">← 返回文章列表</a></p>
+  <h1>找不到頁面</h1>
+  <p>請回到文章列表查看每日美股報告。</p>
+</body>
+</html>
+'''
 
 
 class Metadata(HTMLParser):
@@ -162,18 +175,23 @@ def inject_report_back_links(reports_dir):
     return changed
 
 
-def copy_site(root, dest):
+def copy_reports(root, dest):
+    reports_dir = root / 'reports'
+    target_dir = dest / 'reports'
+    target_dir.mkdir(parents=True, exist_ok=True)
+    if not reports_dir.is_dir():
+        return
+    for path in reports_dir.iterdir():
+        if path.is_file():
+            shutil.copy2(path, target_dir / path.name)
+
+
+def write_site(root, dest):
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
-    for item in root.iterdir():
-        if item.name in COPY_SKIP_NAMES or item.name == dest.name:
-            continue
-        target = dest / item.name
-        if item.is_dir():
-            shutil.copytree(item, target, ignore=shutil.ignore_patterns('__pycache__'))
-        else:
-            shutil.copy2(item, target)
+    copy_reports(root, dest)
+    (dest / '404.html').write_text(NOT_FOUND_HTML, encoding='utf-8')
 
 
 def write_index(root):
@@ -207,10 +225,10 @@ def main():
 
     if args.out:
         dest = args.out if args.out.is_absolute() else ROOT / args.out
-        copy_site(ROOT, dest)
+        write_site(ROOT, dest)
         if args.inject_back_links:
             inject_report_back_links(dest / 'reports')
-        (dest / 'index.html').write_text(render(dest), encoding='utf-8')
+        (dest / 'index.html').write_text(render(ROOT), encoding='utf-8')
         print(f'Wrote site to {dest}')
 
 

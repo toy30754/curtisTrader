@@ -7,26 +7,19 @@
 1. 新增 `reports/YYYY-MM-DD.html`。同一天若已有檔案，改用 `reports/YYYY-MM-DD-HHMMSS.html`。
 2. 報告請包含 `<title>`；建議加上 `<meta name="description" content="…">`。沒有 description 時，首頁會改用預設摘要。
 3. 提交並推送到 `main`。只需新增報告檔，不必手改 `index.html`。
-4. GitHub Actions 會自動重建首頁，並在報告頁加上「← 返回文章列表」。請確認儲存庫的 Actions 具有寫入權限。
+4. Cloudflare Workers Builds 會執行 `npx wrangler deploy`。Wrangler 會先重建 `dist/`，掃描全部報告、產生首頁，並在報告頁加上「← 返回文章列表」。
 
-本機預覽可執行：`python3 scripts/build_index.py`
+本機預覽：`python3 scripts/build_index.py --out dist --inject-back-links`
 
-## Cloudflare Pages
-
-連結此 GitHub 儲存庫後，使用下列設定：
-
-| 項目 | 值 |
-| --- | --- |
-| 正式分支 | `main` |
-| Framework preset | None |
-| Build command | 留空 |
-| Build output directory | `/` |
-| Root directory | 留空（儲存庫根目錄） |
-
-不必新增 Wrangler 設定。部署完成後，之後只要 `main` 有新提交就會自動再部署。
-
-## 若改用 Workers Builds
+## Cloudflare Workers Builds
 
 Worker 名稱：`curtistrader`  
+正式分支：`main`  
 Build command：留空  
-Deploy command：`npx wrangler deploy --name curtistrader --compatibility-date 2026-12-30 --assets .`
+Deploy command：`npx wrangler deploy`
+
+`wrangler.toml` 已設定 `name = "curtistrader"`，並以 `./dist` 作為靜態資源目錄。不必改儀表板設定。
+
+## 若改用 Cloudflare Pages
+
+正式分支 `main`，Build command 填 `python3 scripts/build_index.py --out dist --inject-back-links`，Build output directory 填 `dist`。

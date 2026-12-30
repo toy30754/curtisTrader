@@ -8,6 +8,7 @@ on:
       - 'templates/**'
       - 'scripts/**'
       - 'index.html'
+      - 'wrangler.toml'
       - '.github/workflows/update-homepage.yml'
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - 'templates/**'
       - 'scripts/**'
       - 'index.html'
+      - 'wrangler.toml'
       - '.github/workflows/update-homepage.yml'
   workflow_dispatch:
 
